@@ -226,7 +226,7 @@ function renderProducts() {
     return `
       <article class="product-card" data-id="${product.id}">
         <div class="card-image-wrap" onclick="quickViewProduct(${product.id})" style="cursor: pointer;">
-          <img src="${product.image}" alt="${product.name}" class="card-img" loading="lazy">
+          <img src="${product.image}" alt="${product.name}" class="card-img" loading="lazy" onerror="if(!this.getAttribute('data-err')){this.setAttribute('data-err','1');this.src=this.src.includes('/static/')?this.src.replace('/static/',''):'/static/'+(this.getAttribute('src')||'');}">
           
           ${product.badge ? `<span class="card-badge">${product.badge}</span>` : ""}
           ${discountPercent > 0 ? `<span class="card-badge badge-discount" style="top: ${product.badge ? '2.7rem' : '1rem'}">-${discountPercent}%</span>` : ""}
@@ -362,7 +362,7 @@ function syncCartUI() {
     if (checkoutBtn) checkoutBtn.disabled = false;
     itemsContainer.innerHTML = detailedItems.map(item => `
       <div class="cart-item-card">
-        <img src="${item.product.image}" alt="${item.product.name}" class="cart-item-img">
+        <img src="${item.product.image}" alt="${item.product.name}" class="cart-item-img" onerror="if(!this.getAttribute('data-err')){this.setAttribute('data-err','1');this.src=this.src.includes('/static/')?this.src.replace('/static/',''):'/static/'+(this.getAttribute('src')||'');}">
         <div class="cart-item-details">
           <h4 class="cart-item-title">${item.product.name}</h4>
           ${item.selectedColor ? `
@@ -593,11 +593,11 @@ function quickViewProduct(productId) {
     <!-- Left: Gallery Preview -->
     <div class="qv-gallery-box">
       <div class="qv-main-img-box">
-        <img src="${product.image}" id="qvMainImage" alt="${product.name}" class="qv-main-img">
+        <img src="${product.image}" id="qvMainImage" alt="${product.name}" class="qv-main-img" onerror="if(!this.getAttribute('data-err')){this.setAttribute('data-err','1');this.src=this.src.includes('/static/')?this.src.replace('/static/',''):'/static/'+(this.getAttribute('src')||'');}">
       </div>
       <div class="qv-thumbs-row">
         ${galleryThumbs.map((img, idx) => `
-          <img src="${img}" class="qv-thumb-img ${idx === 0 ? 'active' : ''}" onclick="switchQVImage('${img}', this)" alt="Thumbnail ${idx + 1}">
+          <img src="${img}" class="qv-thumb-img ${idx === 0 ? 'active' : ''}" onclick="switchQVImage('${img}', this)" alt="Thumbnail ${idx + 1}" onerror="if(!this.getAttribute('data-err')){this.setAttribute('data-err','1');this.src=this.src.includes('/static/')?this.src.replace('/static/',''):'/static/'+(this.getAttribute('src')||'');}">
         `).join("")}
       </div>
     </div>
