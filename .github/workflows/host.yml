@@ -1,0 +1,60 @@
+name: Host NEXUS Store (Cloudflare)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies
+        run: |
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; else pip install django; fi
+
+      - name: Migrate & Seed Database
+        run: |
+          python manage.py migrate
+          python seed_db.py || echo "Seed already applied or skipped"
+
+      - name: Install Cloudflared
+        run: |
+          curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o cloudflared
+          chmod +x cloudflared
+
+      - name: Start Django & TryCloudflare Tunnel
+        run: |
+          python manage.py runserver 0.0.0.0:8000 --insecure > django.log 2>&1 &
+          sleep 3
+
+          ./cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8000 > tunnel.log 2>&1 &
+          TUNNEL_PID=$!
+
+          for i in $(seq 1 40); do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -n 1 || true)
+            if [ -n "$URL" ]; then
+              echo "=========================================="
+              echo "LIVE STORE : $URL"
+              echo "ADMIN PANEL: $URL/admin"
+              echo "=========================================="
+              {
+                echo "### Live Store Links"
+                echo "- **Store:** $URL"
+                echo "- **Admin:** $URL/admin (\`admin\` / \`admin123\`)"
+              } >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+            sleep 1
+          done
+
+          wait $TUNNEL_PID
